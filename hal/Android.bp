@@ -73,6 +73,9 @@ target_board_platform_cc_library_shared {
     }) + select(soong_config_variable("qtiaudio", "feature_hal_v7"), {
         "true": ["-DANDROID_U_HAL7"],
         default: [],
+    }) + select(soong_config_variable("qtiaudio", "feature_dolby_spatializer"), {
+        "true": ["-DDOLBY_SPATIALIZER_ENABLED"],
+        default: [],
     }) + select(soong_config_variable("qtiaudio", "feature_instance_id"), {
         "true": ["-DINSTANCE_ID_ENABLED"],
         default: [],

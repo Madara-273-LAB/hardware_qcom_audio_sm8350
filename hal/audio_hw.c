@@ -8974,6 +8974,16 @@ int adev_open_output_stream(struct audio_hw_device *dev,
             out->stream.stop = out_stop;
             out->stream.create_mmap_buffer = out_create_mmap_buffer;
             out->stream.get_mmap_position = out_get_mmap_position;
+#ifdef DOLBY_SPATIALIZER_ENABLED
+        } else if ((out->flags & (AUDIO_OUTPUT_FLAG_FAST | AUDIO_OUTPUT_FLAG_DEEP_BUFFER)) ==
+                   (AUDIO_OUTPUT_FLAG_FAST | AUDIO_OUTPUT_FLAG_DEEP_BUFFER)) {
+            /* Audio HALs below 7.1 receive this flag pair for spatializer output.
+             * Use a separate HiFi stream instead of opening another primary output. */
+            out->usecase = USECASE_AUDIO_PLAYBACK_HIFI;
+            out->config = pcm_config_hifi;
+            out->config.rate = config->sample_rate;
+            out->config.channels = channels;
+#endif
         } else if (out->flags & AUDIO_OUTPUT_FLAG_FAST) {
             out->usecase = USECASE_AUDIO_PLAYBACK_LOW_LATENCY;
             out->hal_output_suspend_supported =
