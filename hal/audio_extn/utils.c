@@ -1487,6 +1487,13 @@ static int send_app_type_cfg_for_device(struct audio_device *adev,
 
     ctl = mixer_get_ctl_by_name(adev->mixer, mixer_ctl_name);
     if (!ctl) {
+        /*
+         * Hostless speaker feedback has no stream control. Its ACDB
+         * calibration is sent separately when the route is enabled.
+         */
+        if (usecase->type == PCM_CAPTURE && usecase->id == USECASE_AUDIO_SPKR_CALIB_TX)
+            return 0;
+
         ALOGE("%s: Could not get ctl for mixer cmd - %s", __func__,
               mixer_ctl_name);
         rc = -EINVAL;
